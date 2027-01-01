@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Radio, Search } from "lucide-react";
 import { useWorkspace } from "../context/WorkspaceContext";
 import { getConnectedGithubRepositories, getGithubActivity } from "../api/githubPlatform";
-import { Actor, GithubEmpty, PageHeader, StatePill } from "../components/github/GithubPageParts";
+import { Actor, GithubEmpty, LiveStatus, PageHeader, StatePill } from "../components/github/GithubPageParts";
 import { button, dateTime, panel } from "../components/github/githubPageStyles";
 
 import { useGithubFeed } from "../hooks/useGithubFeed";
@@ -43,6 +43,7 @@ export default function GithubActivityPage() {
         eyebrow="Repository timeline"
         title="Activity"
         detail="Events from repositories you have joined."
+        action={<LiveStatus />}
       />
       {!repositories.isLoading && !repositories.data?.length ? (
         <GithubEmpty
@@ -58,7 +59,7 @@ export default function GithubActivityPage() {
         <section className={panel}>
           <div className="mb-5 grid gap-3 md:grid-cols-3">
             <select
-              className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-violet-400"
+              className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-orange-400"
               value={repositoryId}
               onChange={(event) => setRepositoryId(event.target.value)}
             >
@@ -70,7 +71,7 @@ export default function GithubActivityPage() {
               ))}
             </select>
             <select
-              className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-violet-400"
+              className="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-orange-400"
               value={eventType}
               onChange={(event) => setEventType(event.target.value)}
             >
@@ -87,7 +88,7 @@ export default function GithubActivityPage() {
             <label className="relative">
               <Search className="absolute left-3 top-2.5 text-slate-400" size={16} />
               <input
-                className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-violet-400"
+                className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-orange-400"
                 value={actor}
                 onChange={(event) => setActor(event.target.value)}
                 placeholder="Filter by contributor"
@@ -104,7 +105,7 @@ export default function GithubActivityPage() {
             <div className="divide-y divide-slate-100">
               {activity.data.items.map((event) => (
                 <article key={event.id} className="flex gap-3 py-4 first:pt-0">
-                  <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+                  <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-800">
                     <Radio size={15} />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -132,7 +133,7 @@ export default function GithubActivityPage() {
                       href={event.html_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="shrink-0 text-slate-400 hover:text-violet-700"
+                      className="shrink-0 text-slate-400 hover:text-orange-800"
                       aria-label="Open GitHub item"
                     >
                       <ExternalLink size={16} />

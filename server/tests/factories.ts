@@ -97,26 +97,95 @@ export async function createTask(
   });
 }
 
+export async function createGithubRepository(
+  workspaceId: string,
+  connectedBy: string,
+  name = `repo-${crypto.randomUUID()}`,
+) {
+  return prisma.github_repositories.create({
+    data: {
+      workspace_id: workspaceId,
+      connected_by: connectedBy,
+      github_id: BigInt(crypto.randomInt(1, 2 ** 47)),
+      owner_login: "test-owner",
+      name,
+      full_name: `test-owner/${name}`,
+      html_url: `https://github.com/test-owner/${name}`,
+      sync_state: "READY",
+    },
+  });
+}
+
+export async function addRepositoryMember(
+  repositoryId: string,
+  userId: string,
+  role: "MAINTAINER" | "CONTRIBUTOR" = "CONTRIBUTOR",
+) {
+  return prisma.github_repository_members.create({
+    data: { repository_id: repositoryId, user_id: userId, role },
+  });
+}
+
+export async function createGithubIssue(repositoryId: string, number = 1) {
+  return prisma.github_issues.create({
+    data: {
+      repository_id: repositoryId,
+      github_id: BigInt(crypto.randomInt(1, 2 ** 47)),
+      number,
+      title: `Issue ${number}`,
+      state: "open",
+      created_at: new Date(),
+      updated_at: new Date(),
+      html_url: `https://github.com/test-owner/test-repo/issues/${number}`,
+    },
+  });
+}
+
+export async function createGithubPullRequest(repositoryId: string, number = 1) {
+  return prisma.github_pull_requests.create({
+    data: {
+      repository_id: repositoryId,
+      github_id: BigInt(crypto.randomInt(1, 2 ** 47)),
+      number,
+      title: `Pull request ${number}`,
+      head_branch: "feature",
+      base_branch: "main",
+      state: "open",
+      created_at: new Date(),
+      updated_at: new Date(),
+      html_url: `https://github.com/test-owner/test-repo/pull/${number}`,
+    },
+  });
+}
+
+export async function createIssueClaim(issueId: string, requesterId: string) {
+  return prisma.github_issue_claims.create({
+    data: { issue_id: issueId, requester_id: requesterId },
+  });
+}
+
 export async function createRefreshToken(
   userId: string,
   overrides: Partial<{
     token: string;
     expiresAt: Date;
     revokedAt: Date | null;
+    familyId: string;
   }> = {},
 ) {
-  return prisma.refresh_tokens.create({
+  const token = overrides.token ?? crypto.randomBytes(32).toString("hex");
+  const stored = await prisma.refresh_tokens.create({
     data: {
       user_id: userId,
-      token:
-        overrides.token ??
-        crypto.randomBytes(32).toString("hex"),
+      token_hash: crypto.createHash("sha256").update(token).digest("hex"),
+      family_id: overrides.familyId,
       expires_at:
         overrides.expiresAt ??
         new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       revoked_at: overrides.revokedAt ?? null,
     },
   });
+  return { ...stored, token };
 }
 
 export function issueAccessToken(
